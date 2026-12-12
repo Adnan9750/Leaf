@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { getDashboardPath } from "@/lib/roles";
 
 export default function LoginPage() {
     const [formData, setFormData] = useState({
@@ -64,7 +65,7 @@ export default function LoginPage() {
 
         const result = await authStore.login(formData.email, formData.password);
         if (result.success) {
-            router.push("/admin/dashboard");
+            router.push(getDashboardPath(result.user));
         } else {
             setErrorMessage(result.error || "Login failed");
         }

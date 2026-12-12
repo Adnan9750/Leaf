@@ -16,7 +16,7 @@ export const useAuthStore = create(
           const response = await axiosInstance.post("/auth/login", { email, password });
           const user = response.data.user;
           set({ isAuthenticated: true, user });
-          return { success: true };
+          return { success: true, user };
         } catch (err) {
           console.error("Login error", err);
           return { success: false, error: err.response?.data?.error || err.message };

@@ -6,8 +6,8 @@ import Navbar from "@/components/common/Navbar";
 export default function NavbarWrapper() {
     const pathname = usePathname();
 
-    // Hide the public navbar on all /admin routes (admin has its own AdminNavbar)
-    if (pathname.startsWith("/admin")) {
+    // Hide the public navbar on /admin and /vendor routes (both have their own navbar)
+    if (pathname.startsWith("/admin") || pathname.startsWith("/vendor")) {
         return null;
     }
 
