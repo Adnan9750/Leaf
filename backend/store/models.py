@@ -229,6 +229,15 @@ class Order(models.Model):
         DELIVERED = "delivered",  "Delivered"
         CANCELLED = "cancelled",  "Cancelled"
 
+    # ── Order Identifier ──────────────────────────────────────────
+    order_number = models.CharField(
+        max_length=32,
+        unique=True,
+        blank=True,
+        db_index=True,
+        help_text="Public unique order reference (e.g. LF-8F4A92C1)",
+    )
+
     # ── Customer Info ──────────────────────────────────────────────
     full_name    = models.CharField(max_length=150)
     email        = models.EmailField()
@@ -260,8 +269,16 @@ class Order(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+    def save(self, *args, **kwargs):
+        if not self.order_number:
+            code = f"LF-{uuid.uuid4().hex[:8].upper()}"
+            while Order.objects.filter(order_number=code).exclude(pk=self.pk).exists():
+                code = f"LF-{uuid.uuid4().hex[:8].upper()}"
+            self.order_number = code
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"Order #{self.pk} — {self.full_name}"
+        return f"Order {self.order_number or f'#{self.pk}'} — {self.full_name}"
 
 
 class OrderItem(models.Model):

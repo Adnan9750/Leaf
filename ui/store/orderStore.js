@@ -17,6 +17,9 @@ export const useOrderStore = create((set) => ({
   isPlacing: false,
   placedOrder: null,
   error: null,
+  isTracking: false,
+  trackedOrder: null,
+  trackError: null,
 
   placeOrder: async (payload) => {
     set({ isPlacing: true, error: null, placedOrder: null });
@@ -36,6 +39,34 @@ export const useOrderStore = create((set) => ({
       return { success: false, error: parsed };
     }
   },
+
+  fetchOrderById: async (orderId) => {
+    const cleanId = String(orderId ?? "").trim().replace(/^#/, "");
+    if (!cleanId || !/^\d+$/.test(cleanId)) {
+      const msg = "Please enter a valid numeric order number (e.g. 12).";
+      set({ trackError: msg, trackedOrder: null, isTracking: false });
+      return { success: false, error: msg };
+    }
+
+    set({ isTracking: true, trackError: null });
+    try {
+      const res = await axiosInstance.get(`/store/public/orders/${cleanId}/`);
+      const data = res.data;
+      if (data.success && data.order) {
+        set({ trackedOrder: data.order, isTracking: false, trackError: null });
+        return { success: true, order: data.order };
+      }
+      const err = data.message || "Order not found.";
+      set({ trackError: err, trackedOrder: null, isTracking: false });
+      return { success: false, error: err };
+    } catch (err) {
+      const parsed = parseError(err, "Order not found. Please check your order number.");
+      set({ trackError: parsed, trackedOrder: null, isTracking: false });
+      return { success: false, error: parsed };
+    }
+  },
+
+  clearTrackedOrder: () => set({ isTracking: false, trackedOrder: null, trackError: null }),
 
   reset: () => set({ isPlacing: false, placedOrder: null, error: null }),
 }));

@@ -16,8 +16,9 @@ function useMounted() {
 const navLinks = [
     { name: "Detect", href: "/detect" },
     { name: "Products", href: "/products" },
-    { name: "Diseases", href: "#" },
-    { name: "Chatbot", href: "#" },
+    { name: "Track Order", href: "/track-order" },
+    // { name: "Diseases", href: "#" },
+    // { name: "Chatbot", href: "#" },
 ];
 
 export default function Navbar() {

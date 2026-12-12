@@ -270,18 +270,27 @@ export default function CheckoutPage() {
 
             {/* CTAs */}
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link href={`/track-order?orderId=${placedOrder.id}`} className="w-full sm:w-auto">
+                <Button
+                  onClick={reset}
+                  className="w-full sm:w-auto px-8 py-3 bg-canopy text-husk hover:bg-canopy/90 rounded-2xl font-bold text-sm shadow-sm cursor-pointer"
+                >
+                  Track Order Status
+                </Button>
+              </Link>
               <Link href="/products" className="w-full sm:w-auto">
                 <Button
                   onClick={reset}
-                  className="w-full sm:w-auto px-8 py-3 bg-canopy text-husk hover:bg-canopy/90 rounded-2xl font-bold text-sm shadow-sm"
+                  variant="outline"
+                  className="w-full sm:w-auto px-8 py-3 rounded-2xl font-bold text-sm border-zinc-300 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
                 >
                   Continue Shopping
                 </Button>
               </Link>
               <Link href="/" className="w-full sm:w-auto">
                 <Button
-                  variant="outline"
-                  className="w-full sm:w-auto px-8 py-3 rounded-2xl font-bold text-sm border-zinc-300 text-zinc-700 hover:bg-zinc-100"
+                  variant="ghost"
+                  className="w-full sm:w-auto px-6 py-3 rounded-2xl font-bold text-sm text-zinc-600 hover:bg-zinc-100 cursor-pointer"
                 >
                   Back to Home
                 </Button>
