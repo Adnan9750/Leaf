@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
 import { useOrderStore } from "@/store/orderStore";
+import { formatOrderNumber } from "@/lib/order";
 
 export default function CheckoutModal({ onClose }) {
   const { items, clearCart, getTotalCount } = useCartStore();
@@ -74,7 +75,7 @@ export default function CheckoutModal({ onClose }) {
           <h2 className="text-2xl font-bold text-gray-900">Order Placed!</h2>
           <p className="text-gray-500 max-w-xs text-sm">
             Thank you <span className="font-semibold text-gray-800">{placedOrder?.full_name}</span>!
-            Your order <span className="font-semibold text-emerald-600">#{placedOrder?.id}</span> has been
+            Your order <span className="font-semibold text-emerald-600">{formatOrderNumber(placedOrder)}</span> has been
             received. Our team will contact you on{" "}
             <span className="font-semibold">{placedOrder?.phone}</span> for delivery confirmation.
           </p>

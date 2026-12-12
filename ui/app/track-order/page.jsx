@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useOrderStore } from "@/store/orderStore";
 import { formatPrice, getProductImageUrl } from "@/components/products/ProductCard";
+import { formatOrderNumber, getOrderRef, normalizeOrderRef } from "@/lib/order";
 
 const STATUS_META = {
   pending: {
@@ -137,16 +138,18 @@ function TrackOrderContent() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const cleanId = orderInput.trim().replace(/^#/, "");
+    const cleanId = normalizeOrderRef(orderInput);
+    setOrderInput(cleanId);
     const res = await fetchOrderById(cleanId);
     if (res.success) {
-      router.replace(`/track-order?orderId=${cleanId}`, { scroll: false });
+      router.replace(`/track-order?orderId=${encodeURIComponent(cleanId)}`, { scroll: false });
     }
   };
 
   const handleRefresh = () => {
-    if (trackedOrder?.id) {
-      fetchOrderById(trackedOrder.id);
+    const ref = getOrderRef(trackedOrder);
+    if (ref) {
+      fetchOrderById(ref);
     }
   };
 
@@ -186,24 +189,21 @@ function TrackOrderContent() {
               Track Your Order
             </h1>
             <p className="text-sm text-soil/80">
-              Enter your order number (for example <span className="font-semibold text-canopy">12</span> or{" "}
-              <span className="font-semibold text-canopy">#12</span>) to check live status and order details.
+              Enter your order number (for example{" "}
+              <span className="font-semibold text-canopy">LF-20261212-A7K9X2Q4</span>) from your
+              order confirmation to check live status and order details.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm select-none">
-                #
-              </span>
               <input
                 type="text"
-                inputMode="numeric"
                 value={orderInput}
-                onChange={(e) => setOrderInput(e.target.value)}
-                placeholder="Enter order number (e.g. 12)"
+                onChange={(e) => setOrderInput(e.target.value.toUpperCase())}
+                placeholder="Enter order number (e.g. LF-20261212-A7K9X2Q4)"
                 aria-label="Order Number"
-                className="w-full h-12 pl-9 pr-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 text-sm font-medium text-canopy placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-fern/30 focus:border-fern transition-all"
+                className="w-full h-12 pl-4 pr-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 text-sm font-medium text-canopy placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-fern/30 focus:border-fern transition-all"
               />
             </div>
             <Button
@@ -261,7 +261,7 @@ function TrackOrderContent() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-3 flex-wrap">
                     <h2 className="text-2xl font-display font-bold text-canopy">
-                      Order #{trackedOrder.id}
+                      Order {formatOrderNumber(trackedOrder)}
                     </h2>
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${statusInfo.badgeClass}`}
@@ -276,7 +276,7 @@ function TrackOrderContent() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -297,7 +297,7 @@ function TrackOrderContent() {
                   >
                     Clear
                   </Button>
-                </div>
+                </div> */}
               </div>
 
               {/* Status Banner / Progress Stepper */}
@@ -322,21 +322,19 @@ function TrackOrderContent() {
                       return (
                         <div
                           key={step.key}
-                          className={`rounded-2xl p-4 border transition-all ${
-                            isCurrent
-                              ? "border-fern bg-emerald-50/60 shadow-2xs"
-                              : isCompleted
+                          className={`rounded-2xl p-4 border transition-all ${isCurrent
+                            ? "border-fern bg-emerald-50/60 shadow-2xs"
+                            : isCompleted
                               ? "border-emerald-200 bg-emerald-50/30"
                               : "border-zinc-200/80 bg-zinc-50/60 opacity-65"
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center justify-between mb-2">
                             <div
-                              className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                                isActive
-                                  ? "bg-fern text-white"
-                                  : "bg-zinc-200/80 text-zinc-500"
-                              }`}
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center ${isActive
+                                ? "bg-fern text-white"
+                                : "bg-zinc-200/80 text-zinc-500"
+                                }`}
                             >
                               <StepIcon className="w-4 h-4" />
                             </div>

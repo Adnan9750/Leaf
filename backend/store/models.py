@@ -1,8 +1,11 @@
+import re
+import secrets
 import uuid
 from decimal import Decimal
 
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
 from django.utils.text import slugify
 
 
@@ -229,13 +232,47 @@ class Order(models.Model):
         DELIVERED = "delivered",  "Delivered"
         CANCELLED = "cancelled",  "Cancelled"
 
+    # Characters with look-alike pairs removed (no 0/O, 1/I/L) so customers can
+    # read/type the number reliably, e.g. over the phone or from a courier slip.
+    _ORDER_NUMBER_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+    ORDER_NUMBER_RE = re.compile(r"^LF-\d{8}-[A-Z0-9]{8}$")
+
+    @classmethod
+    def generate_order_number(cls, on_date=None):
+        """Store-style unique public reference: LF-YYYYMMDD-XXXXXXXX.
+
+        e.g. LF-20261212-7KX9M2QP — date prefix (like Daraz/Amazon order ids)
+        plus a random suffix, so numbers are not guessable sequential ids
+        (not "4"). Uniqueness is guaranteed by the unique DB column; the
+        caller loops on collision.
+        """
+        day = on_date or timezone.localdate()
+        suffix = "".join(secrets.choice(cls._ORDER_NUMBER_ALPHABET) for _ in range(8))
+        return f"LF-{day:%Y%m%d}-{suffix}"
+
+    @classmethod
+    def normalize_order_number(cls, value):
+        """Canonical form for storage/lookup: LF-20261212-7KX9M2QP.
+
+        Accepts "#lf-20261212-7kx9m2qp", spaces, or missing hyphens
+        ("LF202612127KX9M2QP"). Returns "" for empty/unrecognised input.
+        """
+        if value is None:
+            return ""
+        alnum = re.sub(r"[^A-Z0-9]", "", str(value).strip().upper().lstrip("#"))
+        if alnum.startswith("LF") and len(alnum) == 18:
+            alnum = f"{alnum[:2]}-{alnum[2:10]}-{alnum[10:]}"
+        elif alnum.startswith("LF") and len(alnum) == 10:
+            alnum = f"{alnum[:2]}-{alnum[2:]}"
+        return alnum
+
     # ── Order Identifier ──────────────────────────────────────────
     order_number = models.CharField(
         max_length=32,
         unique=True,
         blank=True,
-        db_index=True,
-        help_text="Public unique order reference (e.g. LF-8F4A92C1)",
+        editable=False,
+        help_text="Public unique order reference (e.g. LF-20261212-7KX9M2QP)",
     )
 
     # ── Customer Info ──────────────────────────────────────────────
@@ -270,11 +307,15 @@ class Order(models.Model):
         ordering = ["-created_at"]
 
     def save(self, *args, **kwargs):
+        self.order_number = self.normalize_order_number(self.order_number)
         if not self.order_number:
-            code = f"LF-{uuid.uuid4().hex[:8].upper()}"
+            code = self.generate_order_number()
             while Order.objects.filter(order_number=code).exclude(pk=self.pk).exists():
-                code = f"LF-{uuid.uuid4().hex[:8].upper()}"
+                code = self.generate_order_number()
             self.order_number = code
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"order_number"}
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -293,7 +334,7 @@ class OrderItem(models.Model):
         return self.price * self.quantity
 
     def __str__(self):
-        return f"{self.quantity}× {self.product.name} (Order #{self.order_id})"
+        return f"{self.quantity}× {self.product.name} (Order {self.order.order_number or f'#{self.order_id}'})"
 
 
 class ProductImage(models.Model):

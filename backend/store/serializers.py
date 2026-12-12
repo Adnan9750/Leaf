@@ -274,7 +274,7 @@ class OrderOutputSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Order
         fields = [
-            "id", "full_name", "email", "phone", "address",
+            "id", "order_number", "full_name", "email", "phone", "address",
             "payment_method", "status", "total_amount", "notes",
             "items", "items_count", "vendor_subtotal", "created_at", "updated_at",
         ]

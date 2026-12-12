@@ -147,6 +147,23 @@ logger = logging.getLogger(__name__)
 MAX_GALLERY_IMAGES = 6
 
 
+def _get_order_by_ref(qs, ref, allow_pk=False):
+    """Resolve an order from a public reference or (admin-only) numeric pk.
+
+    Public tracking uses the unguessable order_number (LF-YYYYMMDD-XXXXXXXX)
+    only — a bare sequential id like "4" must not expose another customer's
+    name/address/phone. Authenticated admin/vendor endpoints also accept the
+    internal pk so existing frontend calls keep working.
+    """
+    ref = str(ref or "").strip()
+    if ref.isdigit():
+        return qs.filter(pk=int(ref)).first() if allow_pk else None
+    normalized = Order.normalize_order_number(ref)
+    if not normalized:
+        return None
+    return qs.filter(order_number__iexact=normalized).first()
+
+
 async def get_approved_vendor(user):
     # adjust "user" and "status" to your VendorProfile field names
     return await VendorProfile.objects.filter(user=user, status="approved").afirst()
@@ -779,17 +796,18 @@ async def place_order_view(request):
 async def order_detail_view(request, order_id):
     """
     GET /api/store/public/orders/<order_id>/
-    Look up a placed order by ID (for order confirmation page).
+    Look up a placed order by its public order_number (LF-YYYYMMDD-XXXXXXXX)
+    for the order confirmation / tracking page. Numeric ids are not accepted.
     """
     @sync_to_async
     def _get():
-        try:
-            order = Order.objects.prefetch_related(
-                "items__product__vendor", "items__product__category"
-            ).get(pk=order_id)
-            return OrderOutputSerializer(order, context={"request": request}).data, None
-        except Order.DoesNotExist:
+        qs = Order.objects.prefetch_related(
+            "items__product__vendor", "items__product__category"
+        )
+        order = _get_order_by_ref(qs, order_id, allow_pk=False)
+        if not order:
             return None, "Order not found."
+        return OrderOutputSerializer(order, context={"request": request}).data, None
 
     order_data, error = await _get()
     if error:
@@ -842,6 +860,7 @@ async def admin_orders_view(request):
                 models.Q(full_name__icontains=clean)
                 | models.Q(phone__icontains=clean)
                 | models.Q(email__icontains=clean)
+                | models.Q(order_number__icontains=clean.lstrip("#"))
                 | models.Q(id__icontains=clean)
                 | models.Q(address__icontains=clean)
             )
@@ -926,20 +945,22 @@ async def admin_order_detail_view(request, order_id):
             if not vendor:
                 return {"error": "Vendor profile not approved or found.", "code": 403}
 
+        base_qs = Order.objects.prefetch_related(
+            "items__product__vendor", "items__product__category"
+        )
+        if not is_admin:
             try:
-                order = Order.objects.prefetch_related(
-                    "items__product__vendor", "items__product__category"
-                ).filter(pk=order_id, items__product__vendor=vendor).distinct().first()
-                if not order:
-                    return {"error": "Order not found or not authorized.", "code": 404}
+                order = _get_order_by_ref(
+                    base_qs.filter(items__product__vendor=vendor).distinct(),
+                    order_id, allow_pk=True,
+                )
             except Exception:
-                return {"error": "Order not found.", "code": 404}
+                order = None
+            if not order:
+                return {"error": "Order not found or not authorized.", "code": 404}
         else:
-            try:
-                order = Order.objects.prefetch_related(
-                    "items__product__vendor", "items__product__category"
-                ).get(pk=order_id)
-            except Order.DoesNotExist:
+            order = _get_order_by_ref(base_qs, order_id, allow_pk=True)
+            if not order:
                 return {"error": "Order not found.", "code": 404}
 
         if request.method == "GET":

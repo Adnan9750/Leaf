@@ -32,6 +32,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useAdminOrderStore } from "@/store/adminOrderStore";
 import { useVendorStore } from "@/store/vendorStore";
 import { getProductImageUrl } from "@/components/products/ProductCard";
+import { formatOrderNumber } from "@/lib/order";
 
 const emptySubscribe = () => () => {};
 
@@ -197,6 +198,7 @@ export default function AdminOrdersPage() {
     return orders.filter(
       (o) =>
         String(o.id).includes(q) ||
+        o.order_number?.toLowerCase().includes(q.replace(/^#/, "")) ||
         o.full_name?.toLowerCase().includes(q) ||
         o.phone?.toLowerCase().includes(q) ||
         o.email?.toLowerCase().includes(q) ||
@@ -490,7 +492,7 @@ export default function AdminOrdersPage() {
                       {/* <td className="py-4 px-5">
                         <div className="space-y-0.5">
                           <span className="font-mono font-bold text-zinc-900 text-sm group-hover:text-emerald-700 transition-colors">
-                            #{order.id}
+                            {formatOrderNumber(order)}
                           </span>
                           <div className="flex items-center gap-1 text-[11px] text-zinc-400">
                             <Calendar className="w-3 h-3" />
@@ -632,7 +634,7 @@ export default function AdminOrdersPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-display font-bold text-zinc-900 text-lg">
-                      Order #{activeModalOrder.id}
+                      Order {formatOrderNumber(activeModalOrder)}
                     </h3>
                     <span className="text-xs font-mono bg-zinc-200/70 text-zinc-700 px-2 py-0.5 rounded-lg font-semibold">
                       COD

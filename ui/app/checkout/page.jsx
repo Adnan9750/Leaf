@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/store/cartStore";
 import { useOrderStore } from "@/store/orderStore";
 import { formatPrice, getProductImageUrl } from "@/components/products/ProductCard";
+import { formatOrderNumber, getOrderRef } from "@/lib/order";
 
 const emptySubscribe = () => () => {};
 
@@ -161,7 +162,7 @@ export default function CheckoutPage() {
               <div>
                 <p className="text-xs text-zinc-400 font-medium">Order Reference</p>
                 <p className="text-lg font-bold font-display text-canopy">
-                  #{placedOrder.id}
+                  {formatOrderNumber(placedOrder)}
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200">
@@ -270,7 +271,7 @@ export default function CheckoutPage() {
 
             {/* CTAs */}
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link href={`/track-order?orderId=${placedOrder.id}`} className="w-full sm:w-auto">
+              <Link href={`/track-order?orderId=${encodeURIComponent(getOrderRef(placedOrder))}`} className="w-full sm:w-auto">
                 <Button
                   onClick={reset}
                   className="w-full sm:w-auto px-8 py-3 bg-canopy text-husk hover:bg-canopy/90 rounded-2xl font-bold text-sm shadow-sm cursor-pointer"

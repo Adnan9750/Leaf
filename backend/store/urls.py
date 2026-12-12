@@ -20,7 +20,7 @@ urlpatterns = [
     path('products/', products_view, name='product-list-create'),
     path('products/<int:pk>/', product_detail_view, name='product-detail'),
     path('orders/', admin_orders_view, name='admin-order-list'),
-    path('orders/<int:order_id>/', admin_order_detail_view, name='admin-order-detail'),
+    path('orders/<str:order_id>/', admin_order_detail_view, name='admin-order-detail'),
 
     # Public Storefront APIs (AllowAny / Unauthenticated)
     path('public/products/', public_products_view, name='public-product-list'),
@@ -29,5 +29,5 @@ urlpatterns = [
 
     # Public Order APIs
     path('public/orders/', place_order_view, name='place-order'),
-    path('public/orders/<int:order_id>/', order_detail_view, name='order-detail'),
+    path('public/orders/<str:order_id>/', order_detail_view, name='order-detail'),
 ]

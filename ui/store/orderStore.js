@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import axiosInstance from "../utils/axiosInstance";
+import { isValidOrderNumber, normalizeOrderRef } from "../lib/order";
 
 const parseError = (err, fallback = "Order placement failed.") => {
   const data = err?.response?.data;
@@ -41,16 +42,16 @@ export const useOrderStore = create((set) => ({
   },
 
   fetchOrderById: async (orderId) => {
-    const cleanId = String(orderId ?? "").trim().replace(/^#/, "");
-    if (!cleanId || !/^\d+$/.test(cleanId)) {
-      const msg = "Please enter a valid numeric order number (e.g. 12).";
+    const cleanId = normalizeOrderRef(orderId);
+    if (!isValidOrderNumber(cleanId)) {
+      const msg = "Please enter the full order number from your confirmation (e.g. LF-20261212-A7K9X2Q4) — not just a numeric id.";
       set({ trackError: msg, trackedOrder: null, isTracking: false });
       return { success: false, error: msg };
     }
 
     set({ isTracking: true, trackError: null });
     try {
-      const res = await axiosInstance.get(`/store/public/orders/${cleanId}/`);
+      const res = await axiosInstance.get(`/store/public/orders/${encodeURIComponent(cleanId)}/`);
       const data = res.data;
       if (data.success && data.order) {
         set({ trackedOrder: data.order, isTracking: false, trackError: null });
