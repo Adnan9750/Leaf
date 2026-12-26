@@ -4,7 +4,11 @@ import React from "react";
 import { TrendingUp } from "lucide-react";
 import { fmtPrice } from "./RecentOrders";
 
-export default function TopProducts({ products = [] }) {
+export default function TopProducts({
+  products = [],
+  subtitle = "By units sold from your store orders",
+  emptyDescription = "Best sellers will be ranked here once your products start selling.",
+}) {
   return (
     <div className="bg-white rounded-3xl border border-zinc-200/80 shadow-xs overflow-hidden h-full flex flex-col">
       <div className="px-5 sm:px-6 py-4 border-b border-zinc-100">
@@ -13,7 +17,7 @@ export default function TopProducts({ products = [] }) {
           Top Selling Products
         </h2>
         <p className="text-[11px] text-zinc-400 font-medium mt-0.5">
-          By units sold from your store orders
+          {subtitle}
         </p>
       </div>
 
@@ -22,7 +26,7 @@ export default function TopProducts({ products = [] }) {
           <TrendingUp className="h-7 w-7 text-zinc-300" />
           <p className="text-xs font-semibold text-zinc-500">No sales yet</p>
           <p className="text-[11px] text-zinc-400 max-w-xs">
-            Best sellers will be ranked here once your products start selling.
+            {emptyDescription}
           </p>
         </div>
       ) : (

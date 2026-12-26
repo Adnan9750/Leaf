@@ -10,7 +10,11 @@ function fmtCompact(value) {
   return String(Math.round(n));
 }
 
-export default function RevenueChart({ data = [] }) {
+export default function RevenueChart({
+  data = [],
+  subtitle = "Your store sales (cancelled orders excluded)",
+  emptyDescription = "Once customers buy from your store, daily revenue will appear here.",
+}) {
   const maxRevenue = Math.max(...data.map((d) => Number(d.revenue || 0)), 0);
   const hasRevenue = maxRevenue > 0;
   const totalRevenue = data.reduce((sum, d) => sum + Number(d.revenue || 0), 0);
@@ -25,7 +29,7 @@ export default function RevenueChart({ data = [] }) {
             Revenue — Last 7 Days
           </h2>
           <p className="text-[11px] text-zinc-400 font-medium mt-0.5">
-            Your store sales (cancelled orders excluded)
+            {subtitle}
           </p>
         </div>
         <div className="text-right">
@@ -43,7 +47,7 @@ export default function RevenueChart({ data = [] }) {
           <BarChart3 className="h-7 w-7 text-zinc-300" />
           <p className="text-xs font-semibold text-zinc-500">No revenue in the last 7 days</p>
           <p className="text-[11px] text-zinc-400 max-w-xs">
-            Once customers buy from your store, daily revenue will appear here.
+            {emptyDescription}
           </p>
         </div>
       ) : (

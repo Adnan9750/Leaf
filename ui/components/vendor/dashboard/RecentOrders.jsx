@@ -33,7 +33,13 @@ export function formatDate(isoStr) {
   }
 }
 
-export default function RecentOrders({ orders = [] }) {
+export default function RecentOrders({
+  orders = [],
+  ordersHref = "/vendor/orders",
+  subtitle = "Latest orders containing your products",
+  emptyDescription = "New store orders will show up here as soon as customers check out.",
+  useTotalAmount = false,
+}) {
   return (
     <div className="bg-white rounded-3xl border border-zinc-200/80 shadow-xs overflow-hidden h-full flex flex-col">
       <div className="px-5 sm:px-6 py-4 border-b border-zinc-100 flex items-center justify-between gap-3">
@@ -43,11 +49,11 @@ export default function RecentOrders({ orders = [] }) {
             Recent Orders
           </h2>
           <p className="text-[11px] text-zinc-400 font-medium mt-0.5">
-            Latest orders containing your products
+            {subtitle}
           </p>
         </div>
         <Link
-          href="/vendor/orders"
+          href={ordersHref}
           className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-800 shrink-0"
         >
           View all <ArrowRight className="h-3 w-3" />
@@ -59,7 +65,7 @@ export default function RecentOrders({ orders = [] }) {
           <ShoppingBag className="h-7 w-7 text-zinc-300" />
           <p className="text-xs font-semibold text-zinc-500">No orders yet</p>
           <p className="text-[11px] text-zinc-400 max-w-xs">
-            New store orders will show up here as soon as customers check out.
+            {emptyDescription}
           </p>
         </div>
       ) : (
@@ -67,7 +73,9 @@ export default function RecentOrders({ orders = [] }) {
           {orders.map((order) => {
             const badge =
               ORDER_STATUS_BADGE[order.status] || ORDER_STATUS_BADGE.pending;
-            const amount = order.vendor_subtotal ?? order.total_amount;
+            const amount = useTotalAmount
+              ? (order.total_amount ?? order.vendor_subtotal)
+              : (order.vendor_subtotal ?? order.total_amount);
             const itemsCount =
               order.items_count ??
               (order.items || []).reduce((sum, i) => sum + Number(i.quantity || 0), 0);

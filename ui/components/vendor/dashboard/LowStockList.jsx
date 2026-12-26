@@ -12,7 +12,11 @@ function isLowOrOut(p) {
   );
 }
 
-export default function LowStockList({ products = [] }) {
+export default function LowStockList({
+  products = [],
+  productsHref = "/vendor/products",
+  subtitle = "At or below your alert threshold",
+}) {
   const alerts = products.filter(isLowOrOut);
   const shown = alerts.slice(0, 6);
 
@@ -25,7 +29,7 @@ export default function LowStockList({ products = [] }) {
             Low Stock Alerts
           </h2>
           <p className="text-[11px] text-zinc-400 font-medium mt-0.5">
-            At or below your alert threshold
+            {subtitle}
           </p>
         </div>
         {alerts.length > 0 && (
@@ -80,7 +84,7 @@ export default function LowStockList({ products = [] }) {
 
       <div className="px-5 sm:px-6 py-3 border-t border-zinc-100 bg-zinc-50/60">
         <Link
-          href="/vendor/products"
+          href={productsHref}
           className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-800"
         >
           Manage inventory <ArrowRight className="h-3 w-3" />
