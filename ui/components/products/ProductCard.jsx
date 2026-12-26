@@ -26,15 +26,18 @@ export function formatPrice(value) {
   return `PKR ${n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 }
 
+export const DEFAULT_PRODUCT_IMAGE = "/default-product.svg";
+
 export function getProductImageUrl(img) {
-  if (!img) return null;
+  if (!img) return DEFAULT_PRODUCT_IMAGE;
   if (typeof img === "string") {
+    if (img === DEFAULT_PRODUCT_IMAGE) return img;
     if (img.startsWith("http://") || img.startsWith("https://")) return img;
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001/api";
     const host = apiUrl.replace(/\/api\/?$/, "");
     return `${host}${img.startsWith("/") ? "" : "/"}${img}`;
   }
-  return null;
+  return DEFAULT_PRODUCT_IMAGE;
 }
 
 // Category icons helper

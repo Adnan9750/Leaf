@@ -2,7 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, CheckCircle2, Package } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { getProductImageUrl } from "@/components/products/ProductCard";
 
 function isLowOrOut(p) {
   return (
@@ -55,12 +56,12 @@ export default function LowStockList({
               <li key={p.id ?? p.sku ?? p.name} className="px-5 sm:px-6 py-3 flex items-center justify-between gap-3 hover:bg-zinc-50/70 transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="h-9 w-9 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 overflow-hidden">
-                    {p.image ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={p.image} alt={p.name} className="h-full w-full object-contain" />
-                    ) : (
-                      <Package className="h-4 w-4 text-zinc-400" />
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={getProductImageUrl(p.image)}
+                      alt={p.name}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-zinc-800 truncate max-w-[180px]">{p.name}</p>

@@ -505,18 +505,12 @@ export default function AdminOrdersPage() {
                         <div className="space-y-1.5 max-w-xs">
                           {order.items?.slice(0, 2).map((item) => (
                             <div key={item.id} className="flex items-center gap-2">
-                              {item.product_image ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={item.product_image}
-                                  alt={item.product_name}
-                                  className="w-7 h-7 rounded-lg object-cover border border-zinc-200 shrink-0"
-                                />
-                              ) : (
-                                <div className="w-7 h-7 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-400 shrink-0">
-                                  <Leaf className="w-3.5 h-3.5" />
-                                </div>
-                              )}
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={getProductImageUrl(item.product_image)}
+                                alt={item.product_name}
+                                className="w-7 h-7 rounded-lg object-cover border border-zinc-200 shrink-0"
+                              />
                               <div className="min-w-0">
                                 <p className="font-semibold text-zinc-800 text-xs truncate max-w-[180px]">
                                   {item.product_name}

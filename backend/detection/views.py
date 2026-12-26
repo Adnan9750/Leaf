@@ -15,6 +15,8 @@ from rest_framework.permissions import AllowAny
 from ai_edge_litert.interpreter import Interpreter
 
 from .utils import success, error   # your helpers (small versions at the bottom)
+from store.models import Product
+from store.serializers import ProductSerializer
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,94 @@ def run_inference(image: Image.Image) -> np.ndarray:
         interpreter.set_tensor(input_details[0]["index"], arr)
         interpreter.invoke()
         return np.squeeze(interpreter.get_tensor(output_details[0]["index"])).copy()
+
+
+TYPE_KEYWORDS = {
+    "fungal": [
+        "fungicide", "fungal", "fungus", "mildew", "rust", "blight", "spot",
+        "azoxystrobin", "mancozeb", "copper", "propiconazole", "tebuconazole",
+        "carbendazim", "sulfur", "chlorothalonil",
+    ],
+    "bacterial": [
+        "bactericide", "bacterial", "bacteria", "copper", "streptomycin",
+        "kasugamycin", "blight", "canker", "spot", "oxychloride",
+    ],
+    "pest": [
+        "insecticide", "pesticide", "miticide", "pest", "aphid", "mite",
+        "imidacloprid", "neem", "abamectin", "thiamethoxam",
+    ],
+    "viral": [
+        "viral", "virus", "vector", "aphid", "whitefly", "insecticide", "neem",
+    ],
+}
+
+_STOP_WORDS = {
+    "apply", "recommended", "disease", "early", "plant", "leaf", "leaves",
+    "crop", "crops", "product", "dose", "local", "agriculture", "office",
+    "spreading", "check", "field", "with", "from", "that", "this", "your",
+}
+
+
+def recommend_products_for_disease(crop, disease, disease_type, treatment_steps, request, limit=4):
+    """Match published store products to the detected crop/disease/pathogen type."""
+    qs = (
+        Product.objects.filter(is_active=True, status=Product.Status.PUBLISHED)
+        .select_related("category", "vendor")
+        .prefetch_related("images")
+    )
+
+    crop_lower = (crop or "").strip().lower()
+    disease_lower = (disease or "").strip().lower()
+    type_lower = (disease_type or "").strip().lower()
+
+    type_terms = []
+    for key, terms in TYPE_KEYWORDS.items():
+        if key in type_lower:
+            type_terms.extend(terms)
+
+    extra_words = set()
+    for text in [disease_lower, *(treatment_steps or [])]:
+        for word in (text or "").lower().replace(",", " ").replace(".", " ").split():
+            if len(word) > 3 and word not in _STOP_WORDS:
+                extra_words.add(word)
+
+    scored = []
+    for product in qs:
+        haystack = " ".join(
+            filter(
+                None,
+                [
+                    product.name,
+                    product.brand,
+                    product.short_description,
+                    product.description,
+                    product.active_ingredient,
+                    product.usage_instructions,
+                    product.category.name if product.category else "",
+                ],
+            )
+        ).lower()
+
+        score = 0
+        if disease_lower and disease_lower in haystack:
+            score += 6
+        if crop_lower and crop_lower in haystack:
+            score += 3
+        for term in type_terms:
+            if term in haystack:
+                score += 2
+        for word in extra_words:
+            if word in haystack:
+                score += 1
+
+        if score > 0:
+            if product.stock and product.stock > 0:
+                score += 2
+            scored.append((score, product.stock or 0, product.id, product))
+
+    scored.sort(key=lambda item: (-item[0], -item[1], -item[2]))
+    top_products = [item[3] for item in scored[:limit]]
+    return ProductSerializer(top_products, many=True, context={"request": request}).data
 
 
 @api_view(["POST"])
@@ -96,19 +186,32 @@ async def predict_view(request):
 
         info = DISEASE_INFO.get(label, {})
         is_healthy = info.get("type") == "Healthy"
+        crop_name = info.get("crop", crop)
+        disease_name = info.get("name", label)
+        disease_type = info.get("type")
+        treatment_steps = info.get("treatment", [])
+
+        recommended_products = (
+            []
+            if is_healthy
+            else await sync_to_async(recommend_products_for_disease)(
+                crop_name, disease_name, disease_type, treatment_steps, request
+            )
+        )
 
         data = {
             "low_confidence": False,
-            "crop": info.get("crop", crop),
-            "disease": info.get("name", label),
+            "crop": crop_name,
+            "disease": disease_name,
             "is_healthy": is_healthy,
             "confidence": confidence,
-            "type": info.get("type"),
+            "type": disease_type,
             "symptoms": info.get("symptoms", []),
             "causes": info.get("causes", ""),
-            "treatment": info.get("treatment", []),
+            "treatment": treatment_steps,
             "prevention": info.get("prevention", []),
             "other_possibilities": top3[1:],
+            "recommended_products": recommended_products,
             "disclaimer": "This is an AI suggestion, not a confirmed diagnosis. "
                           "For treatment and dosage, ask your local agriculture office.",
         }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   CheckCircle2,
   AlertTriangle,
@@ -21,8 +22,15 @@ import {
   Search,
   Stethoscope,
   TrendingUp,
+  ShoppingCart,
+  Package,
+  ArrowRight,
+  Store,
+  FlaskConical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCartStore } from "@/store/cartStore";
+import { formatPrice, getProductImageUrl } from "@/components/products/ProductCard";
 
 // Utility to clean raw model class labels (e.g., "Wheat_Yellow Rust" -> "Wheat: Yellow Rust")
 function cleanLabel(rawLabel) {
@@ -39,6 +47,8 @@ export default function DiagnosisResult({
   onReset,
 }) {
   const [activeTab, setActiveTab] = useState("all"); // 'all' | 'symptoms' | 'treatment' | 'differential'
+  const [addedId, setAddedId] = useState(null);
+  const addToCart = useCartStore((state) => state.addToCart);
 
   if (!result || !result.data) return null;
 
@@ -423,6 +433,214 @@ export default function DiagnosisResult({
                   <p className="text-sm text-zinc-500">
                     Use certified disease-free seeds and avoid mono-cropping.
                   </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ─── Recommended Medicines from Store ─── */}
+          {(activeTab === "all" || activeTab === "treatment") && !isHealthy && (
+            <div className="rounded-2xl border border-emerald-200/80 bg-white shadow-xs overflow-hidden animate-in fade-in duration-200">
+              <div className="px-5 py-4 bg-gradient-to-r from-emerald-50/80 via-emerald-50/30 to-white border-b border-emerald-100 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-canopy text-white shadow-xs shrink-0">
+                    <FlaskConical className="h-4.5 w-4.5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-sm font-bold text-zinc-900 tracking-tight">
+                        Recommended Medicines
+                      </h3>
+                      {data.recommended_products?.length > 0 && (
+                        <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">
+                          {data.recommended_products.length} matched
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-zinc-500 mt-0.5">
+                      Verified treatments from marketplace vendors for{" "}
+                      <span className="font-semibold text-zinc-700">{data.disease}</span>
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/products"
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors shrink-0"
+                >
+                  <span>Browse Store</span>
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+
+              <div className="p-5">
+                {data.recommended_products && data.recommended_products.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {data.recommended_products.map((product, idx) => {
+                      const imgUrl = getProductImageUrl(product.image);
+                      const stockNum = product.stock != null ? Number(product.stock) : null;
+                      const inStock = stockNum == null || stockNum > 0;
+                      const justAdded = addedId === product.id;
+                      const hasDiscount =
+                        product.compare_at_price &&
+                        Number(product.compare_at_price) > Number(product.price);
+                      const packLabel =
+                        product.pack_size && product.unit
+                          ? `${Number(product.pack_size)} ${product.unit}`
+                          : null;
+
+                      return (
+                        <div
+                          key={product.id}
+                          className="group rounded-2xl border border-zinc-200/80 bg-white hover:border-emerald-300 hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden"
+                        >
+                          {/* Top: Image + Title + Badges */}
+                          <div className="p-3.5 bg-zinc-50/70 border-b border-zinc-100 flex items-start gap-3.5">
+                            <div className="h-20 w-20 rounded-xl bg-white border border-zinc-200/80 p-1.5 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={imgUrl}
+                                alt={product.name}
+                                className="h-full w-full object-contain group-hover:scale-105 transition-transform duration-200"
+                              />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                                {idx === 0 && (
+                                  <span className="rounded-full bg-canopy text-white px-2 py-0.5 text-[10px] font-bold">
+                                    Best Match
+                                  </span>
+                                )}
+                                {product.category_name && (
+                                  <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2 py-0.5 text-[10px] font-semibold">
+                                    {product.category_name}
+                                  </span>
+                                )}
+                                {product.is_organic && (
+                                  <span className="rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 px-2 py-0.5 text-[10px] font-semibold">
+                                    Organic
+                                  </span>
+                                )}
+                              </div>
+
+                              <h4 className="text-xs sm:text-sm font-bold text-zinc-900 leading-snug line-clamp-2">
+                                {product.name}
+                              </h4>
+
+                              <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 mt-1 truncate">
+                                <Store className="h-3 w-3 text-zinc-400 shrink-0" />
+                                <span className="truncate font-medium">
+                                  {product.vendor_name || product.brand || "LeafLens Direct"}
+                                </span>
+                                {packLabel && (
+                                  <>
+                                    <span className="text-zinc-300">•</span>
+                                    <span className="shrink-0 font-mono text-[10px] text-zinc-500">
+                                      {packLabel}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Middle: Active Ingredient & Description */}
+                          <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                            <div className="space-y-2">
+                              {product.active_ingredient && (
+                                <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100 px-2.5 py-1 text-[11px] text-emerald-900 max-w-full">
+                                  <Sparkles className="h-3 w-3 text-emerald-600 shrink-0" />
+                                  <span className="font-semibold truncate">
+                                    {product.active_ingredient}
+                                  </span>
+                                </div>
+                              )}
+                              {(product.short_description || product.usage_instructions) && (
+                                <p className="text-[11px] text-zinc-500 leading-relaxed line-clamp-2">
+                                  {product.short_description || product.usage_instructions}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Bottom: Price + Stock + Add to Cart */}
+                            <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
+                              <div>
+                                <div className="flex items-baseline gap-1.5">
+                                  <span className="text-sm sm:text-base font-extrabold text-zinc-900 font-mono">
+                                    {formatPrice(product.price)}
+                                  </span>
+                                  {hasDiscount && (
+                                    <span className="text-[11px] text-zinc-400 line-through font-mono">
+                                      {formatPrice(product.compare_at_price)}
+                                    </span>
+                                  )}
+                                </div>
+                                <p
+                                  className={`text-[10px] font-semibold mt-0.5 ${
+                                    inStock ? "text-emerald-600" : "text-rose-600"
+                                  }`}
+                                >
+                                  {inStock
+                                    ? stockNum != null && stockNum <= 5
+                                      ? `Only ${stockNum} left`
+                                      : "In Stock"
+                                    : "Out of Stock"}
+                                </p>
+                              </div>
+
+                              <Button
+                                type="button"
+                                size="sm"
+                                disabled={!inStock}
+                                onClick={() => {
+                                  addToCart(product, 1);
+                                  setAddedId(product.id);
+                                  setTimeout(() => setAddedId(null), 1500);
+                                }}
+                                className={`h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 shadow-xs cursor-pointer transition-all disabled:opacity-50 ${
+                                  justAdded
+                                    ? "bg-emerald-600 hover:bg-emerald-600 text-white"
+                                    : "bg-canopy hover:bg-canopy/90 text-white"
+                                }`}
+                              >
+                                {justAdded ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5" />
+                                    <span>Added</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShoppingCart className="h-3.5 w-3.5" />
+                                    <span>Add to Cart</span>
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-zinc-50 border border-dashed border-zinc-200">
+                    <div className="flex items-center gap-2.5">
+                      <Package className="h-5 w-5 text-zinc-400 shrink-0" />
+                      <p className="text-xs text-zinc-500">
+                        No exact medicine match found in the store catalog yet for{" "}
+                        <span className="font-semibold text-zinc-700">{data.disease}</span>.
+                      </p>
+                    </div>
+                    <Link href="/products">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-8 px-3 rounded-lg border-zinc-200 text-xs font-semibold cursor-pointer shrink-0"
+                      >
+                        Browse Store Products
+                      </Button>
+                    </Link>
+                  </div>
                 )}
               </div>
             </div>

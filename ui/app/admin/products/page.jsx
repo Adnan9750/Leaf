@@ -37,6 +37,7 @@ import EditProductDialog from "@/components/admin/products/EditProductDialog";
 import DeleteProductDialog from "@/components/admin/products/DeleteProductDialog";
 import ViewProductDetailsDialog from "@/components/admin/products/ViewProductDetailsDialog";
 import PageHeader from "@/components/common/PageHeader";
+import { getProductImageUrl } from "@/components/products/ProductCard";
 
 function fmtPrice(value) {
   if (value == null || value === "") return "—";
@@ -513,16 +514,12 @@ export default function ProductsPage() {
                       <td className="py-4 pl-6 pr-4">
                         <div className="flex items-center gap-3.5">
                           <div className="relative h-14 w-14 rounded-2xl bg-gradient-to-br from-zinc-50 to-zinc-100 border border-zinc-200/80 p-1 shrink-0 flex items-center justify-center overflow-hidden group-hover:border-emerald-300 transition-colors">
-                            {p.image ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={p.image}
-                                alt={p.name}
-                                className="h-full w-full object-contain group-hover:scale-110 transition-transform duration-300"
-                              />
-                            ) : (
-                              <ImageIcon className="h-6 w-6 text-zinc-300" />
-                            )}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={getProductImageUrl(p.image)}
+                              alt={p.name}
+                              className="h-full w-full object-contain group-hover:scale-110 transition-transform duration-300"
+                            />
                           </div>
                           <div className="min-w-0 max-w-sm">
                             <p
