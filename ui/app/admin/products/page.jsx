@@ -36,6 +36,7 @@ import AddProductDialog from "@/components/admin/products/AddProductDialog";
 import EditProductDialog from "@/components/admin/products/EditProductDialog";
 import DeleteProductDialog from "@/components/admin/products/DeleteProductDialog";
 import ViewProductDetailsDialog from "@/components/admin/products/ViewProductDetailsDialog";
+import PageHeader from "@/components/common/PageHeader";
 
 function fmtPrice(value) {
   if (value == null || value === "") return "—";
@@ -246,32 +247,25 @@ export default function ProductsPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Banner / Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-7 rounded-3xl border border-zinc-200/80 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
-              Products Management
-            </h1>
-            <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-3 py-0.5 text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              {isSuperAdmin ? "Master Marketplace Catalog" : user?.company_name || "Vendor Store"}
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-zinc-500 max-w-2xl">
-            {isSuperAdmin
-              ? "Oversee, view details, edit, and manage products across all approved vendors in the Leaf agricultural marketplace."
-              : "Manage inventory, update selling prices, inspect product details, monitor stock alerts, and list agricultural products for farmers."}
-          </p>
-        </div>
-
-        <Button
-          onClick={() => setDialogOpen(true)}
-          className="h-11 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold gap-2 shadow-md shadow-emerald-600/20 self-start sm:self-auto cursor-pointer transition-all"
-        >
-          <Plus className="h-4 w-4 stroke-[2.5]" />
-          <span>Add New Product</span>
-        </Button>
-      </div>
+      <PageHeader
+        icon={Package}
+        title="Products"
+        description={
+          isSuperAdmin
+            ? "Oversee, view details, edit, and manage products across all approved vendors in the Leaf agricultural marketplace."
+            : "Manage inventory, update selling prices, inspect product details, monitor stock alerts, and list agricultural products for farmers."
+        }
+        actions={
+          <Button
+            type="button"
+            onClick={() => setDialogOpen(true)}
+            className="h-10 px-4 rounded-xl bg-canopy text-white text-xs font-semibold gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer transition-all hover:scale-[1.01]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Product</span>
+          </Button>
+        }
+      />
 
       {/* Success Notification Alert */}
       {notice ? (

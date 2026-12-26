@@ -22,6 +22,7 @@ import OrdersStatusDonut from "@/components/vendor/dashboard/OrdersStatusDonut";
 import RecentOrders, { fmtPrice } from "@/components/vendor/dashboard/RecentOrders";
 import LowStockList from "@/components/vendor/dashboard/LowStockList";
 import TopProducts from "@/components/vendor/dashboard/TopProducts";
+import PageHeader from "@/components/common/PageHeader";
 
 function dayKey(date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -180,41 +181,34 @@ export default function VendorDashboardPage() {
   return (
     <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-200">
       {/* Header Banner */}
-      {/* <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-7 rounded-3xl border border-zinc-200/80 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-            <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-3 py-0.5 text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs">
-              <Store className="h-3.5 w-3.5" />
-              {user?.company_name || "Vendor Store"}
-            </span>
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
-            Vendor Dashboard
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 max-w-2xl mt-1">
-            Overview of your store only — your products, your orders and your revenue.
-            Superadmin sees the overall marketplace view from their own dashboard.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Link href="/vendor/orders">
-            <Button
-              variant="outline"
-              className="h-11 px-4 rounded-2xl border-zinc-200 text-xs font-bold gap-1.5 cursor-pointer"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              <span>View Orders</span>
-            </Button>
-          </Link>
-          <Link href="/vendor/products">
-            <Button className="h-11 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5 shadow-md shadow-emerald-600/20 cursor-pointer">
-              <Plus className="h-4 w-4 stroke-[2.5]" />
-              <span>Add Product</span>
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        icon={Store}
+        title="Vendor Dashboard"
+        description="Overview of your store — your products, your orders, and your revenue."
+        actions={
+          <>
+            <Link href="/vendor/orders">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 px-4 rounded-xl border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                <span>View Orders</span>
+              </Button>
+            </Link>
+            <Link href="/vendor/products">
+              <Button
+                type="button"
+                className="h-10 px-4 rounded-xl bg-canopy text-white text-xs font-semibold gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer transition-all hover:scale-[1.01]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Add Product</span>
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {(productsError || ordersError) && (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-start gap-2.5 shadow-xs">

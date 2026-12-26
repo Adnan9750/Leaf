@@ -33,6 +33,7 @@ import { useAdminOrderStore } from "@/store/adminOrderStore";
 import { useVendorStore } from "@/store/vendorStore";
 import { getProductImageUrl } from "@/components/products/ProductCard";
 import { formatOrderNumber } from "@/lib/order";
+import PageHeader from "@/components/common/PageHeader";
 
 const emptySubscribe = () => () => {};
 
@@ -222,54 +223,26 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       {/* ── Top Header ──────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-[28px] p-5 sm:p-6 border border-black/[0.04] shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
-                isSuperAdmin
-                  ? "bg-purple-100 text-purple-700 border border-purple-200"
-                  : "bg-emerald-100 text-emerald-800 border border-emerald-200"
-              }`}
-            >
-              {isSuperAdmin ? (
-                <>
-                  <Building2 className="w-3.5 h-3.5" /> Platform Admin
-                </>
-              ) : (
-                <>
-                  <Store className="w-3.5 h-3.5" /> Vendor Portal
-                </>
-              )}
-            </span>
-            <span className="text-xs text-zinc-400 font-medium">
-              {isSuperAdmin ? "Global Marketplace Scope" : "Store-Specific Orders"}
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-zinc-900 tracking-tight mt-1.5">
-            {isSuperAdmin ? "Marketplace Orders" : "Orders"}
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
-            {isSuperAdmin
-              ? "Monitor and manage orders placed across all registered vendors."
-              : "Review and fulfill customer orders containing products from your store."}
-          </p>
-        </div>
-
-        {/* Action Controls */}
-        {/* <div className="flex items-center gap-2.5">
+      <PageHeader
+        icon={ShoppingBag}
+        title={isSuperAdmin ? "Marketplace Orders" : "Orders"}
+        description={
+          isSuperAdmin
+            ? "Monitor and manage orders placed across all registered vendors."
+            : "Review and fulfill customer orders containing products from your store."
+        }
+        actions={
           <Button
-            variant="outline"
-            size="sm"
+            type="button"
             onClick={() => fetchOrders()}
             disabled={isLoading}
-            className="rounded-2xl border-zinc-200 text-zinc-700 hover:bg-zinc-100 text-xs font-semibold gap-1.5 h-10 px-4"
+            className="h-10 px-4 rounded-xl bg-canopy text-white text-xs font-semibold gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer transition-all hover:scale-[1.01]"
           >
-            <RotateCcw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
+            <RotateCcw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            <span>Refresh Orders</span>
           </Button>
-        </div> */}
-      </div>
+        }
+      />
 
       {/* ── KPI Stats Cards ────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
@@ -470,6 +443,7 @@ export default function AdminOrdersPage() {
                   {/* <th className="py-3.5 px-5">Order ID</th> */}
                   <th className="py-3.5 px-5">Customer</th>
                   <th className="py-3.5 px-5">Products / Items</th>
+                  {isSuperAdmin && <th className="py-3.5 px-5">Vendor</th>}
                   <th className="py-3.5 px-5">Destination</th>
                   <th className="py-3.5 px-5 text-right">
                     {isSuperAdmin ? "Total Amount" : "Store Subtotal"}
@@ -482,6 +456,15 @@ export default function AdminOrdersPage() {
                 {displayedOrders.map((order) => {
                   const cfg = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending;
                   const displayTotal = isSuperAdmin ? order.total_amount : order.vendor_subtotal;
+                  const vendorNames = isSuperAdmin
+                    ? Array.from(
+                        new Set(
+                          (order.items || [])
+                            .map((item) => item.vendor_name)
+                            .filter(Boolean)
+                        )
+                      )
+                    : [];
 
                   return (
                     <tr
@@ -555,6 +538,27 @@ export default function AdminOrdersPage() {
                           )}
                         </div>
                       </td>
+
+                      {/* Vendor Column (Superadmin only) */}
+                      {isSuperAdmin && (
+                        <td className="py-4 px-5">
+                          {vendorNames.length > 0 ? (
+                            <div className="flex flex-wrap gap-1.5 max-w-[180px]">
+                              {vendorNames.map((vName) => (
+                                <span
+                                  key={vName}
+                                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold"
+                                >
+                                  <Store className="w-3 h-3 text-emerald-600 shrink-0" />
+                                  <span className="truncate max-w-[130px]">{vName}</span>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-zinc-400 text-xs">—</span>
+                          )}
+                        </td>
+                      )}
 
                       {/* Shipping Address */}
                       <td className="py-4 px-5 max-w-[200px]">
